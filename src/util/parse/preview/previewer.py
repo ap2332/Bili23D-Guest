@@ -8,7 +8,7 @@ from ...common.runtime import runtime
 from ...network.request import NetworkRequestWorker, RequestType
 from ...thread.async_ import AsyncTask
 
-from ..parser.base import ParserBase
+from ..parser.base import ParserBase, media_is_restricted
 from ..parser.lesson import LESSON_PLAY_DETAIL_URL, build_lesson_media_info, build_lesson_play_payload
 from ..episode.tree import Attribute
 
@@ -107,6 +107,9 @@ class Previewer(ParserBase, QObject):
         # 判断是否为 DRM
         if PreviewerInfo.info_data.get("is_drm", False):
             raise RuntimeError("不支持下载受 DRM 保护的媒体")
+
+        if PreviewerInfo.info_data.get("parser_type") == "video" and media_is_restricted(PreviewerInfo.info_data):
+            raise RuntimeError("该视频仅供试看或受到保护，无法作为完整视频下载")
 
         # 判断媒体类型（dash or mp4），前面不需要解析的视频类型在这里 media_type 仍然是 UNKNOWN
         # 不会影响后续流程
@@ -298,7 +301,7 @@ class Previewer(ParserBase, QObject):
             else:
                 message = response.get("message", "未知错误")
 
-            self.on_init_error(message)
+            self.on_init_error(message, allow_fallback = code not in {-352, -412, -509})
 
             raise RuntimeError(message)
 

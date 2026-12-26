@@ -20,7 +20,7 @@ class DownloadWithoutLoginDialog(DialogBase):
     """
     未登录时下载前的确认（#544）
 
-    未登录时 playurl 接口只给到 480P，画质选「自动」时会按可用档位悄悄降级，
+    访客画质由平台决定，画质选「自动」时会按可用档位降级，
     用户往往下完才发现。这里在任务创建前拦一下，给出"去登录 / 仍然下载 / 取消"三个选择。
     """
     def __init__(self, parent = None):
@@ -32,9 +32,9 @@ class DownloadWithoutLoginDialog(DialogBase):
         caption_lab = SubtitleLabel(self.tr("Not Logged In"), self)
 
         if runtime.auth.is_expired:
-            desc = self.tr("Your login has expired. Without logging in, videos can only be downloaded in up to 480P, and audio quality is also limited.")
+            desc = self.tr("Your login has expired. Guest video quality may reach 1080P when available. Audio quality and restricted content remain subject to account permissions.")
         else:
-            desc = self.tr("You are not logged in. Without logging in, videos can only be downloaded in up to 480P, and audio quality is also limited.")
+            desc = self.tr("You are not logged in. Guest video quality may reach 1080P when available. Audio quality and restricted content remain subject to account permissions.")
 
         desc_lab = BodyLabel(desc, self)
         desc_lab.setWordWrap(True)

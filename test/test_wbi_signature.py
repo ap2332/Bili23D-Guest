@@ -28,7 +28,7 @@ from util.parse.parser.base import enc_wbi, ensure_wbi_keys, WBI_KEY_LENGTH
 import re
 from threading import Thread
 from types import SimpleNamespace
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, urlsplit
 
 
 IMG_KEY = "a" * 32
@@ -396,3 +396,35 @@ class TestKeyWriteBack:
 
         assert config.get(config.img_key) == ""
         assert config.get(config.sub_key) == ""
+
+
+class TestGuestPlayback:
+    @pytest.mark.parametrize("requested,expected", [(127, 80), (80, 80), (64, 64), (200, 80)])
+    def test_guest_requests_available_hd_without_login_signing(self, monkeypatch, requested, expected):
+        from util.parse.parser import base
+        monkeypatch.setattr(base, "enc_wbi", lambda params: pytest.fail("guest request should not need WBI signing"))
+        url = urlsplit(base.build_video_info_url("BVguest", 123, requested))
+        query = dict(parse_qsl(url.query))
+        assert url.path == "/x/player/playurl"
+        assert query["qn"] == str(expected)
+        assert query["try_look"] == "1"
+        assert query["fourk"] == "0"
+        assert query["bvid"] == "BVguest" and query["cid"] == "123"
+
+    def test_signed_account_playback_unchanged(self):
+        from util.parse.parser.base import build_video_info_url
+        config.set(config.is_login, True)
+        config.set(config.img_key, IMG_KEY)
+        config.set(config.sub_key, SUB_KEY)
+        url = urlsplit(build_video_info_url("BVaccount", 123, 127))
+        query = dict(parse_qsl(url.query))
+        assert url.path == "/x/player/wbi/playurl"
+        assert query["qn"] == "127"
+        assert "w_rid" in query and "try_look" not in query
+
+    def test_restricted_media_flags(self):
+        from util.parse.parser.base import media_is_restricted
+        assert not media_is_restricted({})
+        assert not media_is_restricted({"is_preview": 0, "is_drm": False})
+        assert media_is_restricted({"is_preview": 1})
+        assert media_is_restricted({"is_drm": True})

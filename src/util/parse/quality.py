@@ -1,6 +1,6 @@
 from ..common.data import video_codec_prefix_map
 
-from .parser.base import build_video_info_url
+from .parser.base import build_video_info_url, media_is_restricted
 
 import logging
 
@@ -71,7 +71,11 @@ def fetch_video_streams(bvid: str, cid: int, quality_id: int):
             logger.warning("按需补取 qn=%s 的视频流失败: %s", quality_id, response.get("message"))
             return []
 
-        return ((response.get("data") or {}).get("dash") or {}).get("video") or []
+        data = response.get("data") or {}
+        if media_is_restricted(data):
+            return []
+
+        return (data.get("dash") or {}).get("video") or []
 
     except Exception:
         logger.warning("按需补取 qn=%s 的视频流失败", quality_id, exc_info = True)

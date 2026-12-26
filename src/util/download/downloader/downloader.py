@@ -85,7 +85,7 @@ class ChunkWorker(QRunnable):
     flush_interval = 1024 * 1024
     # 只做成员判断，用 frozenset 让不可变成为强制约束而非约定
     retryable_status_codes = frozenset({408, 429, 500, 502, 503, 504})
-    permanent_status_codes = frozenset({400, 401, 403, 404, 405, 410, 416})
+    permanent_status_codes = frozenset({400, 401, 403, 404, 405, 410, 412, 416})
     retryable_errnos = frozenset({
         errno.EAGAIN,
         errno.EWOULDBLOCK,
@@ -100,7 +100,7 @@ class ChunkWorker(QRunnable):
         errno.EPIPE,
     })
 
-    def __init__(self, session: httpx.Client, file_key: str, chunk_index: int, chunk_range: tuple[int, int], file_path: Path, url: str, referer: str, task_info: TaskInfo, stop_event: Event, lock: Lock, token_bucket: TokenBucket, generation: int, parent=None, on_chunk_start=None, on_chunk_end=None, file_size: int = 0):
+    def __init__(self, session: httpx.Client, file_key: str, chunk_index: int, chunk_range: tuple[int, int], file_path: Path, url: str, referer: str, task_info: TaskInfo, stop_event: Event, lock: Lock, token_bucket: TokenBucket, generation: int, parent=None, on_chunk_start=None, on_chunk_end=None, file_size: int = 0, backup_urls: list[str] | None = None):
         super().__init__()
         self.session = session
         self.file_key = file_key
@@ -111,6 +111,11 @@ class ChunkWorker(QRunnable):
         self.file_size = file_size              # 解析时探测到的文件总长，用来核对响应的 Content-Range
         self.file_path = file_path
         self.url = url
+        self.backup_urls = [
+            backup for backup in dict.fromkeys(backup_urls or [])
+            if isinstance(backup, str) and backup.startswith("https://") and backup != url
+        ]
+        self._using_backup = False
         self.referer = referer
         self.task_info = task_info
         self.stop_event = stop_event
@@ -287,6 +292,9 @@ class ChunkWorker(QRunnable):
 
         # 终点比请求的短不要紧，没写满会接着续传；比请求的长则会在写入时按分片边界截断
 
+        if self._using_backup and self.file_size > 0 and range_total != self.file_size:
+            raise ResponseMismatchError(f"备用 CDN 未确认文件总长（解析 {self.file_size}，实际 {range_total}），节点：{host}")
+
         if range_total is not None and self.file_size > 0 and range_total != self.file_size:
             # 文件总长对不上，说明这个节点上的是另一个版本的文件（重新转码过，或者节点缓存了别的东西），
             # 哪怕区间对得上，内容也拼不进当前这个文件
@@ -325,6 +333,28 @@ class ChunkWorker(QRunnable):
         # 给错数据的节点比连不上的节点更糟：连不上会报错，给错了却会悄悄写进文件。
         # 记入节点健康状态，任务级重试重新解析时就会把它排到候选列表末尾
         HostHealth.report_failure(CDN.get_netloc(self.url))
+
+    def _switch_backup(self, exc: Exception) -> bool:
+        # 仅对传输故障换到服务端给出的备用地址。明确的访问拒绝、限流、签名等错误不切换。
+        if isinstance(exc, httpx.HTTPStatusError):
+            recoverable = exc.response.status_code in {408, 500, 502, 503, 504}
+        else:
+            recoverable = isinstance(exc, (
+                httpx.ConnectTimeout, httpx.ReadTimeout, httpx.WriteTimeout,
+                httpx.ConnectError, httpx.ReadError, httpx.WriteError, httpx.RemoteProtocolError,
+                StopIteration, ResponseMismatchError
+            ))
+
+        if not recoverable or not self.backup_urls:
+            return False
+
+        previous = CDN.get_netloc(self.url)
+        if not isinstance(exc, ResponseMismatchError):
+            HostHealth.report_failure(previous)
+        self.url = self.backup_urls.pop(0)
+        self._using_backup = True
+        logger.info("分片 %s 切换至备用 CDN：%s -> %s", self.chunk_index + 1, previous, CDN.get_netloc(self.url))
+        return True
 
     def _download_chunk(self):
         chunk_start, chunk_end = self.chunk_range
@@ -496,6 +526,8 @@ class ChunkWorker(QRunnable):
                     with self.lock:
                         self.task_info.Download.downloaded_size = max(self.task_info.Download.downloaded_size - pending, 0)
 
+                switched = self._switch_backup(exc)
+
                 if written > written_before:
                     # 传了一段又断开。断点确实推进了，下一轮接着续传即可，
                     # 不该把这种情况算进重试次数 —— 否则一个每次只传一小段的节点
@@ -514,7 +546,8 @@ class ChunkWorker(QRunnable):
                     self._report_download_failure(exc, attempt, retryable)
                     break
 
-                self._interruptible_sleep(min(2 ** (attempt - 1), 8))
+                if not switched:
+                    self._interruptible_sleep(min(2 ** (attempt - 1), 8))
 
         else:
             # while 条件不再成立而退出。写满的情况已在循环体里 notify 过，
@@ -1039,7 +1072,8 @@ class Downloader(QObject):
                 parent = self,
                 on_chunk_start = self.on_chunk_start,
                 on_chunk_end = self.on_chunk_end,
-                file_size = file_size
+                file_size = file_size,
+                backup_urls = info.get("backup_urls", [])
             )
             self.thread_pool.start(worker)
 

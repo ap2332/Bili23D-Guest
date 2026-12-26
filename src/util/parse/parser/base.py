@@ -29,6 +29,8 @@ mixinKeyEncTab = [
 ]
 
 VIDEO_PLAYURL_API = "https://api.bilibili.com/x/player/wbi/playurl"
+GUEST_VIDEO_PLAYURL_API = "https://api.bilibili.com/x/player/playurl"
+GUEST_MAX_QUALITY = 80  # 1080P
 
 NAV_API = "https://api.bilibili.com/x/web-interface/nav"
 
@@ -152,7 +154,18 @@ def build_video_info_url(bvid: str, cid: int, quality_id: int):
         "fourk": 1,
     }
 
+    # 未登录的普通视频使用平台的访客播放请求；仅请求 1080P 以内的质量。
+    # 播放响应实际提供哪些流由服务端决定，不改写响应中的权限或绕过付费限制。
+    # 已登录的请求保持原有签名流程，不因接口错误切换到访客接口。
+    if not config.get(config.is_login):
+        params.update(qn = min(quality_id, GUEST_MAX_QUALITY), fourk = 0, try_look = 1)
+
+        return f"{GUEST_VIDEO_PLAYURL_API}?{urllib.parse.urlencode(params)}"
+
     return f"{VIDEO_PLAYURL_API}?{enc_wbi(params)}"
+
+def media_is_restricted(info_data: dict) -> bool:
+    return any(info_data.get(key) in (True, 1, "1", "true") for key in ("is_preview", "is_drm"))
 
 class ParserBase:
     def __init__(self):

@@ -1207,8 +1207,8 @@ Please note that download history is the sole basis for recognizing downloaded v
     </message>
     <message>
         <location filename="../../gui/component/setting/card.py" line="777"/>
-        <source>Ask before downloading when not logged in, since video quality is limited to 480P</source>
-        <translation>未登录时画质最高仅 480P，下载前先询问</translation>
+        <source>Ask before downloading as a guest, since available quality varies</source>
+        <translation>访客可用画质因视频而异，下载前先询问</translation>
     </message>
     <message>
         <location filename="../../gui/component/setting/card.py" line="778"/>
@@ -1518,13 +1518,13 @@ If you continue, please disable the &quot;Preallocate file space&quot; option. (
     </message>
     <message>
         <location filename="../../gui/dialog/misc/download_without_login.py" line="35"/>
-        <source>Your login has expired. Without logging in, videos can only be downloaded in up to 480P, and audio quality is also limited.</source>
-        <translation>登录已失效。不登录时视频最高只能下载 480P，音质同样受限。</translation>
+        <source>Your login has expired. Guest video quality may reach 1080P when available. Audio quality and restricted content remain subject to account permissions.</source>
+        <translation>登录已失效。访客可用画质可能达到 1080P，具体取决于平台。音质及受限内容仍受账号权限约束。</translation>
     </message>
     <message>
         <location filename="../../gui/dialog/misc/download_without_login.py" line="37"/>
-        <source>You are not logged in. Without logging in, videos can only be downloaded in up to 480P, and audio quality is also limited.</source>
-        <translation>当前未登录。不登录时视频最高只能下载 480P，音质同样受限。</translation>
+        <source>You are not logged in. Guest video quality may reach 1080P when available. Audio quality and restricted content remain subject to account permissions.</source>
+        <translation>当前未登录。访客可用画质可能达到 1080P，具体取决于平台。音质及受限内容仍受账号权限约束。</translation>
     </message>
     <message>
         <location filename="../../gui/dialog/misc/download_without_login.py" line="42"/>

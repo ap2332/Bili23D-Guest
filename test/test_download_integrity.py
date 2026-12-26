@@ -105,7 +105,7 @@ class _Parent:
         return True
 
 
-def _run_chunk(tmp_path, monkeypatch, responses, md5 = ""):
+def _run_chunk(tmp_path, monkeypatch, responses, md5 = "", backup_urls = None):
     from util.download.downloader.downloader import ChunkWorker
     from util.download.task.info import TaskInfo
 
@@ -149,7 +149,8 @@ def _run_chunk(tmp_path, monkeypatch, responses, md5 = ""):
         token_bucket = None,
         generation = 0,
         parent = _Parent(),
-        file_size = FILE_SIZE
+        file_size = FILE_SIZE,
+        backup_urls = backup_urls
     )
 
     outcome = {"finished": False, "errors": []}
@@ -403,3 +404,60 @@ class TestFileVerification:
         assert file_info["md5_failures"] == 0
         # 远端没变，进度保持不动
         assert file_info["total_chunks"] == 1
+
+class TestBackupCDN:
+    BACKUP = "https://backup.example.net/media.m4s"
+
+    def test_switch_on_connection_drop_and_keep_exact_bytes(self, tmp_path, monkeypatch):
+        def first(request):
+            return _drop_after(request, 8192)
+
+        def second(request):
+            assert request.url.host == "backup.example.net"
+            assert _parse_range(request)[0] == CHUNK_RANGE[0] + 8192
+            return _good(request)
+
+        data, _, outcome, requests = _run_chunk(
+            tmp_path, monkeypatch, [first, second], md5 = SOURCE_MD5,
+            backup_urls = [self.BACKUP, self.BACKUP, URL]
+        )
+        assert outcome == {"finished": True, "errors": []}
+        assert _chunk(data) == _chunk(SOURCE)
+        assert len(requests) == 2
+        assert str(requests[1].url) == self.BACKUP
+
+    @pytest.mark.parametrize("status", [408, 500, 502, 503, 504])
+    def test_transient_http_failure_uses_backup(self, tmp_path, monkeypatch, status):
+        data, _, outcome, requests = _run_chunk(
+            tmp_path, monkeypatch, [lambda r: httpx.Response(status), _good],
+            backup_urls = [self.BACKUP]
+        )
+        assert outcome["finished"] and not outcome["errors"]
+        assert _chunk(data) == _chunk(SOURCE)
+        assert str(requests[1].url) == self.BACKUP
+
+    @pytest.mark.parametrize("status", [401, 403, 412, 429])
+    def test_no_cdn_switch_on_access_refusal(self, tmp_path, monkeypatch, status):
+        data, _, outcome, requests = _run_chunk(
+            tmp_path, monkeypatch, [lambda r: httpx.Response(status)],
+            backup_urls = [self.BACKUP]
+        )
+        assert not outcome["finished"]
+        assert outcome["errors"]
+        assert all(str(request.url) == URL for request in requests)
+        assert _chunk(data) == b"\0" * (CHUNK_RANGE[1] - CHUNK_RANGE[0])
+
+    def test_reject_backup_with_wrong_file_size(self, tmp_path, monkeypatch):
+        data, _, outcome, requests = _run_chunk(
+            tmp_path, monkeypatch, [lambda r: httpx.Response(503), lambda r: _good(r, total = FILE_SIZE + 1)],
+            backup_urls = [self.BACKUP]
+        )
+        assert not outcome["finished"] and outcome["errors"]
+        assert _chunk(data) == b"\0" * (CHUNK_RANGE[1] - CHUNK_RANGE[0])
+        assert str(requests[1].url) == self.BACKUP
+
+    def test_query_retains_only_original_https_backups(self, monkeypatch):
+        from util.download.parse import query_worker
+        monkeypatch.setattr(query_worker, "resolve_download_url", lambda urls, min_file_size: {"url": URL, "file_size": FILE_SIZE})
+        worker = query_worker.QueryWorker({"baseUrl": URL, "backupUrl": [self.BACKUP, self.BACKUP, "http://unsafe.example.net/media"]})
+        assert worker.query_dash_url() == {"url": URL, "file_size": FILE_SIZE, "backup_urls": [self.BACKUP]}

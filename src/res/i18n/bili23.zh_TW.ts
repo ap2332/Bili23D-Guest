@@ -1207,8 +1207,8 @@ Please note that download history is the sole basis for recognizing downloaded v
     </message>
     <message>
         <location filename="../../gui/component/setting/card.py" line="777"/>
-        <source>Ask before downloading when not logged in, since video quality is limited to 480P</source>
-        <translation>未登入時畫質最高僅 480P，下載前先詢問</translation>
+        <source>Ask before downloading as a guest, since available quality varies</source>
+        <translation>訪客可用畫質因影片而異，下載前先詢問</translation>
     </message>
     <message>
         <location filename="../../gui/component/setting/card.py" line="778"/>
@@ -1518,13 +1518,13 @@ If you continue, please disable the &quot;Preallocate file space&quot; option. (
     </message>
     <message>
         <location filename="../../gui/dialog/misc/download_without_login.py" line="35"/>
-        <source>Your login has expired. Without logging in, videos can only be downloaded in up to 480P, and audio quality is also limited.</source>
-        <translation>登入已失效。不登入時影片最高只能下載 480P，音質同樣受限。</translation>
+        <source>Your login has expired. Guest video quality may reach 1080P when available. Audio quality and restricted content remain subject to account permissions.</source>
+        <translation>登入已失效。訪客可用畫質最高可能達到 1080P，視平台提供的畫質而定。音質及受限內容仍受帳號權限限制。</translation>
     </message>
     <message>
         <location filename="../../gui/dialog/misc/download_without_login.py" line="37"/>
-        <source>You are not logged in. Without logging in, videos can only be downloaded in up to 480P, and audio quality is also limited.</source>
-        <translation>目前未登入。不登入時影片最高只能下載 480P，音質同樣受限。</translation>
+        <source>You are not logged in. Guest video quality may reach 1080P when available. Audio quality and restricted content remain subject to account permissions.</source>
+        <translation>目前未登入。訪客可用畫質最高可能達到 1080P，視平台提供的畫質而定。音質及受限內容仍受帳號權限限制。</translation>
     </message>
     <message>
         <location filename="../../gui/dialog/misc/download_without_login.py" line="42"/>

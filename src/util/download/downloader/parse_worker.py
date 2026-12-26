@@ -2,7 +2,7 @@ from PySide6.QtCore import QRunnable, QMetaObject, Qt, Q_ARG
 
 from ...network.request import SyncNetWorkRequest, RequestType
 from ...parse.episode.tree import Attribute
-from ...parse.parser.base import ParserBase
+from ...parse.parser.base import ParserBase, media_is_restricted
 from ...parse.parser.lesson import LESSON_PLAY_DETAIL_URL, build_lesson_media_info, build_lesson_play_payload
 
 from ...common.enum import DownloadType, MediaType
@@ -16,6 +16,7 @@ from ..task.options import resolve
 
 from urllib.parse import urlencode
 import logging
+import httpx
 import time
 
 logger = logging.getLogger(__name__)
@@ -27,9 +28,9 @@ logger = logging.getLogger(__name__)
 PARSE_MAX_ATTEMPTS = 2
 PARSE_RETRY_DELAY = 3
 
-# playurl 接口的这些错误码属于风控或服务端临时故障，重试有意义；
+# playurl 接口仅对服务端临时故障重试；风控和访问拒绝不重试。
 # 其余错误码（无此视频、需要大会员等）无论重试多少次结果都一样
-RETRYABLE_API_CODES = {-352, -412, -500, -504, -509}
+RETRYABLE_API_CODES = {-500, -504}
 
 class ParseAbortError(RuntimeError):
     # 明确不该重试的错误，与网络抖动区分开
@@ -104,6 +105,9 @@ class ParseWorker(QRunnable, ParserBase):
                 logger.warning("解析下载链接失败（第 %s/%s 次尝试）", attempt, PARSE_MAX_ATTEMPTS, exc_info = True)
 
                 error_message = str(e)
+
+                if isinstance(e, httpx.HTTPStatusError) and e.response.status_code in {401, 403, 412, 429}:
+                    break
 
                 if attempt >= PARSE_MAX_ATTEMPTS:
                     break
@@ -180,6 +184,9 @@ class ParseWorker(QRunnable, ParserBase):
         self.check_response(response)
 
         self.info_data = response.copy()["data"]
+
+        if media_is_restricted(self.info_data):
+            raise ParseAbortError("该视频仅供试看或受到保护，无法作为完整视频下载")
 
     def get_bangumi_info(self):
         params = {
