@@ -1,0 +1,129 @@
+name: Publish Bili23D Guest Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Guest test release tag"
+        required: true
+        default: "v2.22.2-guest.1"
+        type: string
+
+concurrency:
+  group: guest-windows-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: github.repository == 'ap2332/Bili23-Downloader'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          architecture: x64
+
+      - name: Validate release version
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v(\d+\.\d+\.\d+)-guest\.\d+$') {
+            throw "Expected a tag such as v2.22.2-guest.1"
+          }
+          $version = $Matches[1]
+          $releaseVersion = $env:RELEASE_TAG.Substring(1)
+          "APP_VERSION=$version" >> $env:GITHUB_ENV
+          "RELEASE_VERSION=$releaseVersion" >> $env:GITHUB_ENV
+
+      - name: Download and verify the pinned upstream runtime
+        shell: pwsh
+        run: |
+          $uri = "https://github.com/ScottSloan/Python-Static/releases/download/v0.2.2/windows_x64_runtime.zip"
+          Invoke-WebRequest -Uri $uri -OutFile windows_x64_runtime.zip
+          $expected = "82873f04aa29abdd03c767d0d230be5af4310c543dcb0d9e57d1dce027e82443"
+          $actual = (Get-FileHash windows_x64_runtime.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "Runtime SHA-256 mismatch: $actual" }
+          Expand-Archive windows_x64_runtime.zip -DestinationPath runtime-src
+          Copy-Item LICENSE.md runtime-src/LICENSE-GPL-3.0.md
+          Copy-Item launcher/LICENSE runtime-src/LICENSE-PyStand.txt
+          if (!(Test-Path runtime-src/runtime) -or !(Test-Path runtime-src/site-packages) -or !(Test-Path runtime-src/bundle)) {
+            throw "Runtime archive layout is incomplete"
+          }
+
+      - name: Build the unsigned Windows guest executable
+        shell: pwsh
+        run: |
+          .\scripts\build_release.ps1 -RuntimeDir runtime-src -OutputDir Bili23D-Guest -AppVersion $env:APP_VERSION
+          if (!(Test-Path Bili23D-Guest/Bili23.exe)) { throw "Missing launcher" }
+          New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+          $zip = "artifacts/Bili23D-Guest_${env:RELEASE_VERSION}_windows_x64_portable.zip"
+          & 7z a -tzip -mx=7 $zip Bili23D-Guest
+          if ($LASTEXITCODE -ne 0) { throw "ZIP creation failed" }
+
+      - name: Verify the extracted portable package
+        shell: pwsh
+        run: |
+          $testDir = Join-Path $env:RUNNER_TEMP "verified-guest"
+          Expand-Archive "artifacts/Bili23D-Guest_${env:RELEASE_VERSION}_windows_x64_portable.zip" -DestinationPath $testDir
+          $exe = Join-Path $testDir "Bili23D-Guest/Bili23.exe"
+          if (!(Test-Path $exe)) { throw "Portable archive does not contain Bili23.exe" }
+          python scripts/verify_package.py $exe
+          if ($LASTEXITCODE -ne 0) { throw "Packaged application self-check failed" }
+
+      - name: Build optional unsigned installer
+        id: installer
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $inno = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$inno) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup installation failed" }
+            $inno = @(
+              "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+              "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+            ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (!$inno) { throw "Inno Setup compiler not available" }
+          & $inno "/DGuestVersion=$env:APP_VERSION" "/DGuestRelease=$env:RELEASE_VERSION" "assets\guest-setup.iss"
+          if ($LASTEXITCODE -ne 0) {
+            Remove-Item "artifacts/Bili23D-Guest_${env:RELEASE_VERSION}_windows_x64_setup.exe" -Force -ErrorAction SilentlyContinue
+            throw "Installer compilation failed"
+          }
+          if (!(Test-Path "artifacts/Bili23D-Guest_${env:RELEASE_VERSION}_windows_x64_setup.exe")) {
+            throw "Installer missing"
+          }
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem artifacts -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          } | Set-Content artifacts/SHA256SUMS.txt -Encoding ascii
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bili23d-guest-windows-x64
+          path: artifacts/*
+          if-no-files-found: error
+
+      - name: Publish the verified guest test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem artifacts -File | ForEach-Object { $_.FullName })
+          gh release create $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "2332's Bili23D Guest $env:RELEASE_VERSION (Windows x64)" --notes-file docs/releases/guest-windows.md --prerelease @files
+          if ($LASTEXITCODE -ne 0) { throw "Release publication failed" }

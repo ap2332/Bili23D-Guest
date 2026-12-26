@@ -3,7 +3,6 @@ from PySide6.QtCore import QLocale, QObject, Signal, Slot
 from ..common.enum import Language, ToastNotificationCategory
 from ..common.signal_bus import signal_bus
 from ..common.translator import Translator
-from ..thread.async_ import AsyncTask
 from ..common.config import config
 
 from typing import Optional, Tuple
@@ -193,8 +192,8 @@ class Updater(QObject):
         )
 
     def request_update(self, manual: bool):
-        worker = UpdateCheckWorker(config.get(config.include_prerelease), get_ui_language(), manual)
-        worker.success.connect(self.check)
-        worker.error.connect(self.on_error)
-
-        AsyncTask.run(worker)
+        # This independent fork must not recommend an upstream release that
+        # would replace the guest build. Manual checks open the fork releases.
+        if manual:
+            import webbrowser
+            webbrowser.open("https://github.com/ap2332/Bili23-Downloader/releases")
