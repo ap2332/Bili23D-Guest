@@ -3,7 +3,7 @@
 #define GuestVersion "2.22.2"
 #endif
 #ifndef GuestRelease
-#define GuestRelease "2.22.2-guest.1"
+#define GuestRelease "2.22.2-guest.2"
 #endif
 #define GuestName "2332's Bili23D Guest"
 
@@ -13,9 +13,9 @@ AppName={#GuestName}
 AppVersion={#GuestVersion}
 AppVerName={#GuestName} {#GuestRelease}
 AppPublisher=ap2332
-AppPublisherURL=https://github.com/ap2332/Bili23-Downloader
-AppSupportURL=https://github.com/ap2332/Bili23-Downloader
-AppUpdatesURL=https://github.com/ap2332/Bili23-Downloader/releases
+AppPublisherURL=https://github.com/ap2332/Bili23D-Guest
+AppSupportURL=https://github.com/ap2332/Bili23D-Guest
+AppUpdatesURL=https://github.com/ap2332/Bili23D-Guest/releases
 AppCopyright=Copyright (C) 2022-2026 Scott Sloan; fork contributions by ap2332
 DefaultDirName={localappdata}\Programs\Bili23D Guest
 DefaultGroupName=Bili23D Guest

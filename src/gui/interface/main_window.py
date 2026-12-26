@@ -8,7 +8,6 @@ from qfluentwidgets import (
 
 from util.common.enum import ToastNotificationCategory, WhenClose
 from util.common.signal_bus import signal_bus
-from util.common.icon import ExtendedFluentIcon
 from util.common.config import config
 from util.common.runtime import runtime
 from util.misc.macos import activate_app
@@ -37,7 +36,7 @@ class MainWindow(MSFluentWindow):
 
         self.resize(950, 600)
         self.setMinimumSize(950, 600)
-        self.setWindowTitle("Bili23 Downloader")
+        self.setWindowTitle("Bili23 Downloader Guest")
         self.setWindowIcon(QIcon(":/bili23/icon/app.svg"))
         self.setObjectName("MainWindow")
 
@@ -71,7 +70,6 @@ class MainWindow(MSFluentWindow):
         
     def init_UI(self):
         from .parse import ParseInterface
-        from gui.component.widget.avatar import NavigationLargeAvatarWidget
 
         self.parse_interface = ParseInterface(self)
         self.parse_btn = self.addSubInterface(self.parse_interface, FluentIcon.SEARCH, self.tr("Parser"), position = NavigationItemPosition.TOP)
@@ -88,15 +86,6 @@ class MainWindow(MSFluentWindow):
         self.download_info_badge = InfoBadge.error("99+", parent = self, target = self.download_btn)
         self.download_info_badge.hide()
 
-        self.favorite_btn = self.navigationInterface.addItem(
-            "favorite",
-            ExtendedFluentIcon.FAVORITE,
-            self.tr("Favorites"),
-            onClick = self.show_favorites_flyout_menu,
-            selectable = True,
-            position = NavigationItemPosition.TOP
-        )
-
         self.about_btn = self.navigationInterface.addItem(
             "about",
             FluentIcon.INFO,
@@ -104,15 +93,6 @@ class MainWindow(MSFluentWindow):
             onClick = self.on_about_click,
             selectable = False,
             position = NavigationItemPosition.TOP
-        )
-
-        self.avatar_widget = NavigationLargeAvatarWidget("", QPixmap(":/bili23/image/noface.jpg"), self)
-
-        self.navigationInterface.addWidget(
-            "avatar",
-            self.avatar_widget,
-            onClick = self.on_avatar_click,
-            position = NavigationItemPosition.BOTTOM
         )
 
         self.setting_btn = self.navigationInterface.addItem(
@@ -396,9 +376,9 @@ class MainWindow(MSFluentWindow):
 
             Flyout.make(
                 view = ProfileCard(self),
-                target = self.avatar_widget,
+                target = self.setting_interface.account_card.button,
                 parent = self,
-                aniType = FlyoutAnimationType.SLIDE_RIGHT
+                aniType = FlyoutAnimationType.DROP_DOWN
             )
 
     def on_update_avatar(self, pixmap: QPixmap | bytes):
@@ -407,9 +387,10 @@ class MainWindow(MSFluentWindow):
             avatar_pixmap.loadFromData(pixmap)
 
             pixmap = avatar_pixmap
-            runtime.auth.avatar_pixmap = avatar_pixmap
+        runtime.auth.avatar_pixmap = pixmap
 
-        self.avatar_widget.setAvatar(pixmap)
+        if self.setting_interface is not None:
+            self.setting_interface.update_account_avatar(pixmap)
 
     def on_reparse_task(self, url: str):
         if self.navigationInterface.currentItem().objectName() != "ParseInterface":
@@ -424,9 +405,6 @@ class MainWindow(MSFluentWindow):
             self.show_tutorial_dialog()
 
             config.set(config.tutorial_dialog_shown, True)
-
-        if not config.get(config.is_login):
-            self.show_login_teaching_tip()
 
         QTimer.singleShot(0, self.check_download_path)
         QTimer.singleShot(0, self.check_ffmpeg)
@@ -492,7 +470,7 @@ class MainWindow(MSFluentWindow):
         from qfluentwidgets import MessageBox
 
         dialog = MessageBox(
-            title = self.tr("Welcome to Bili23 Downloader"),
+            title = self.tr("Welcome to Bili23 Downloader Guest"),
             content = self.tr("It is recommended to read the user guide and FAQs when using for the first time, to help you get started quickly and make full use of all features."),
             parent = self
         )
@@ -503,20 +481,6 @@ class MainWindow(MSFluentWindow):
             import webbrowser
 
             webbrowser.open("https://bili23.scott-sloan.cn/doc/introduction.html")
-
-    def show_login_teaching_tip(self):
-        from qfluentwidgets import TeachingTip, TeachingTipTailPosition
-
-        TeachingTip.create(
-            target = self.avatar_widget,
-            title = self.tr("Log in to your account"),
-            content = self.tr("Click the avatar to log in to your Bilibili account. \nDownload functionality will be limited if you're not logged in."),
-            icon = FluentIcon.INFO,
-            isClosable = True,
-            duration = -1,
-            tailPosition = TeachingTipTailPosition.LEFT,
-            parent = self
-        )
 
     def show_terms_of_use(self):
         from ..dialog.main_window.terms import TermsOfUseDialog
@@ -739,15 +703,14 @@ class MainWindow(MSFluentWindow):
         self.flyout_widget.adjust_list_widget_width(self.size())
         
         manager = FlyoutAnimationManager.make(
-            aniType = FlyoutAnimationType.SLIDE_RIGHT,
+            aniType = FlyoutAnimationType.DROP_DOWN,
             flyout = self.flyout
         )
-        target_pos: QPoint = manager.position(self.about_btn)
-        target_pos.setY(max(target_pos.y() + 20, 40))
+        target_pos: QPoint = manager.position(self.setting_interface.favorites_card.button)
 
         self.flyout.exec(
             target_pos,
-            FlyoutAnimationType.SLIDE_RIGHT
+            FlyoutAnimationType.DROP_DOWN
         )
 
     def update_route_key(self, key: str):

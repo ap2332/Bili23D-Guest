@@ -345,7 +345,7 @@ class ChunkWorker(QRunnable):
                 StopIteration, ResponseMismatchError
             ))
 
-        if not recoverable or not self.backup_urls:
+        if not recoverable or not self.backup_urls or not config.get(config.guest_cdn_fallback_enabled):
             return False
 
         previous = CDN.get_netloc(self.url)

@@ -323,13 +323,17 @@ class SecretConfigItem(ConfigItem):
 class APPConfig(QConfig):
     # APP
     app_name = "2332's Bili23D Guest"
-    app_version = "2.22.2-guest.1"
+    app_version = "2.22.2-guest.2"
     app_comparable_version = "2.22.2"
     # 配置格式版本。**改动必须在 patch_config 里加对应的门禁并把它 +1**，
     # 否则已有用户配置里那份副本永远不会被更新（DefaultValue 只在配置文件不存在时
     # 作为初值）。与 app_version 不要求逐字对应
     app_config_version = 2220
     config_version = ConfigItem("Application", "config_version", app_config_version)
+
+    # Fork-specific settings; absent keys use these defaults, so existing configuration stays intact.
+    guest_hd_enabled = ConfigItem("Guest", "hd_enabled", True, BoolValidator())
+    guest_cdn_fallback_enabled = ConfigItem("Guest", "cdn_fallback_enabled", True, BoolValidator())
 
     # Interface
     language = OptionsConfigItem("Interface", "language", Language.AUTO, OptionsValidator(Language), LanguageSerializer(), restart = True)
@@ -361,9 +365,9 @@ class APPConfig(QConfig):
 
     show_download_options_dialog = ConfigItem("Behavior", "show_download_options_dialog", True, BoolValidator())
     show_download_as_single_video_dialog = ConfigItem("Behavior", "show_download_as_single_video_dialog", True, BoolValidator())
-    # 未登录时下载前先确认（#544）。默认开启：画质被悄悄降到 480P 这件事，
-    # 用户往往是下完才发现，默认关闭的开关只有吃过亏的人才会去找
-    show_download_without_login_dialog = ConfigItem("Behavior", "show_download_without_login_dialog", True, BoolValidator())
+    # Legacy preference kept for compatibility with the original application.
+    # The guest fork no longer calls the pre-download login confirmation dialog.
+    show_download_without_login_dialog = ConfigItem("Behavior", "show_download_without_login_dialog", False, BoolValidator())
     show_notification = ConfigItem("Behavior", "show_notification", False, BoolValidator())
     preallocate_file_space = ConfigItem("Behavior", "preallocate_file_space", True, BoolValidator())
     duplicate_download_resolution = OptionsConfigItem("Behavior", "duplicate_download_resolution", DuplicateDownloadResolution.ALWAYS_ASK, OptionsValidator(DuplicateDownloadResolution), EnumSerializer(DuplicateDownloadResolution))

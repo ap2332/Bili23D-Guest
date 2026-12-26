@@ -28,14 +28,17 @@ class AboutDialog(DialogBase):
         self.license_lab = BodyLabel(self.tr("This software is free and open-source, licensed under the GNU General Public License v3 (GPLv3)."))
         self.copyright_lab = BodyLabel(self.tr("Copyright © 2022-{year} Scott Sloan. All Rights Reserved.").format(year = year))
 
-        self.sponsor_lab = BodyLabel(self.tr("If this project saved you time or solved your problem, consider buying the author a coffee! Don't forget to star the repository on GitHub to support open-source development."))
+        self.fork_copyright_lab = BodyLabel(self.tr("Copyright © 2026 2332 (ap2332), for modifications in this fork."))
+        self.credit_lab = BodyLabel(self.tr("Thanks to PiliPlus for its technical implementation of high-definition guest playback previews, which served as a reference for this fork."))
+        self.credit_lab.setWordWrap(True)
+        self.sponsor_lab = BodyLabel(self.tr("I do not accept donations for this fork. If you wish to support the project, please consider sponsoring the original author, Scott Sloan."))
         self.sponsor_lab.setWordWrap(True)
 
         self.terms_btn = TransparentPushButton(FluentIcon.DOCUMENT, self.tr("Terms of Use"), self)
         self.privacy_btn = TransparentPushButton(FluentIcon.CERTIFICATE, self.tr("Privacy Policy"), self)
         self.documentation_btn = TransparentPushButton(FluentIcon.HELP, self.tr("Documentation"), self)
         self.github_btn = TransparentPushButton(FluentIcon.GITHUB, self.tr("Github"), self)
-        self.sponsor_btn = TransparentPushButton(FluentIcon.HEART, self.tr("Sponsor"), self)
+        self.sponsor_btn = TransparentPushButton(FluentIcon.HEART, self.tr("Sponsor Original Author"), self)
 
         content_layout = QVBoxLayout()
         content_layout.setContentsMargins(0, 0, 0, 0)
@@ -46,7 +49,10 @@ class AboutDialog(DialogBase):
         content_layout.addWidget(self.license_lab)
         content_layout.addSpacing(10)
         content_layout.addWidget(self.copyright_lab)
-        content_layout.addSpacing(30)
+        content_layout.addWidget(self.fork_copyright_lab)
+        content_layout.addSpacing(12)
+        content_layout.addWidget(self.credit_lab)
+        content_layout.addSpacing(12)
         content_layout.addWidget(self.sponsor_lab)
 
         button_layout = QHBoxLayout()
@@ -93,7 +99,7 @@ class AboutDialog(DialogBase):
         webbrowser.open("https://bili23.scott-sloan.cn/doc/introduction.html")
 
     def on_github(self):
-        webbrowser.open("https://github.com/ap2332/Bili23-Downloader")
+        webbrowser.open("https://github.com/ap2332/Bili23D-Guest")
 
     def on_sponsor(self):
         webbrowser.open("https://bili23.scott-sloan.cn/doc/about.html")

@@ -3,7 +3,7 @@
 **简体中文（中国）** · [繁體中文（台灣）](README.zh-TW.md) · [English](README_en.md)
 
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE.md)
-[![Fork releases](https://img.shields.io/github/v/release/ap2332/Bili23-Downloader)](https://github.com/ap2332/Bili23-Downloader/releases)
+[![Fork releases](https://img.shields.io/github/v/release/ap2332/Bili23D-Guest)](https://github.com/ap2332/Bili23D-Guest/releases)
 
 Bili23D Guest 是 [Bili23-Downloader](https://github.com/ScottSloan/Bili23-Downloader) 的独立分支。这是一款免费、开源的哔哩哔哩桌面下载工具。本分支重点改善访客可用画质和媒体传输稳定性，不保证能够访问受限内容。
 
@@ -14,9 +14,11 @@ Bili23D Guest 是 [Bili23-Downloader](https://github.com/ScottSloan/Bili23-Downl
 - **下载完整性：** 从最后确认的文件偏移量继续下载。验证响应区间和文件大小，并保留现有的文件校验机制。
 - **访问错误：** 遇到明确的访问拒绝或风控拦截时停止请求，不使用备用机制绕过账号要求、付费限制或 DRM。
 
+在设置的 Bili23 Downloader Guest 分组中，可独立开启或关闭访客高清请求与媒体 CDN 自动备用切换。两项默认开启。账号与收藏分组包含可选的登录与收藏入口。访客下载不再显示原来的登录提醒。
+
 ## 下载与运行
 
-在 [本分支发布页面](https://github.com/ap2332/Bili23-Downloader/releases) 检查是否有可用安装包。若未提供构建产物，请按下文从源码运行当前版本。
+在 [本分支发布页面](https://github.com/ap2332/Bili23D-Guest/releases) 检查是否有可用安装包。若未提供构建产物，请按下文从源码运行当前版本。
 
 也可查看上游的 [GitHub Releases](https://github.com/ScottSloan/Bili23-Downloader/releases/latest) 和 [官网下载页面](https://bili23.scott-sloan.cn/doc/releases.html)。上游安装包不一定包含本分支的改进。
 
@@ -59,6 +61,8 @@ python src/main.py
 
 本项目采用 [GNU 通用公共许可证 v3.0（GPL-3.0）](LICENSE.md)。原作者为 [Scott Sloan](https://github.com/ScottSloan)。上游项目的接口及签名参考了 [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect)。Windows 启动器基于 [PyStand](https://github.com/skywind3000/PyStand)（MIT），授权和改动见 [launcher/README.md](launcher/README.md)。
 
+Copyright © 2026 2332 (ap2332)，适用于本分支的修改。感谢 PiliPlus 的免登录高清试看技术实现，为本分支提供参考。本分支不接受赞助，建议赞助原作者 Scott Sloan。
+
 本分支的改进及文档有 AI 协助。
 
 ## 上游资源与支持
@@ -67,5 +71,5 @@ python src/main.py
 - [项目官网](https://bili23.scott-sloan.cn/) 和 [说明文档](https://bili23.scott-sloan.cn/doc/intro.html)
 - [原始项目贡献者](https://github.com/ScottSloan/Bili23-Downloader/graphs/contributors)
 - 上游社区：[QQ 群](https://qm.qq.com/q/KX3uJIFIYK)、[QQ 频道](https://pd.qq.com/s/8941to1p0)
-- 如需贡献本分支的代码改进，请提交 [Pull Request](https://github.com/ap2332/Bili23-Downloader/pulls)。
+- 如需贡献本分支的代码改进，请提交 [Pull Request](https://github.com/ap2332/Bili23D-Guest/pulls)。
 - 如需支持原作者，请参阅 [上游 README](https://github.com/ScottSloan/Bili23-Downloader#readme)。

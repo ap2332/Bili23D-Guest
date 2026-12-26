@@ -157,7 +157,7 @@ def build_video_info_url(bvid: str, cid: int, quality_id: int):
     # 未登录的普通视频使用平台的访客播放请求；仅请求 1080P 以内的质量。
     # 播放响应实际提供哪些流由服务端决定，不改写响应中的权限或绕过付费限制。
     # 已登录的请求保持原有签名流程，不因接口错误切换到访客接口。
-    if not config.get(config.is_login):
+    if not config.get(config.is_login) and config.get(config.guest_hd_enabled):
         params.update(qn = min(quality_id, GUEST_MAX_QUALITY), fourk = 0, try_look = 1)
 
         return f"{GUEST_VIDEO_PLAYURL_API}?{urllib.parse.urlencode(params)}"

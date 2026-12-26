@@ -1,9 +1,10 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QFileDialog
 from PySide6.QtCore import Qt, QTimer, QPoint
+from PySide6.QtGui import QIcon, QPixmap
 
 from qfluentwidgets import (
     SettingCardGroup, PushSettingCard, ComboBoxSettingCard, MSFluentWindow, MessageBox, FluentIcon,
-    setThemeColor
+    SwitchSettingCard, setThemeColor
 )
 
 from gui.component.widget.scroll import ScrollArea
@@ -14,6 +15,7 @@ from gui.component.setting import (
     MCPSettingCard, MediaOptionsCard
 )
 
+from util.common.icon import ExtendedFluentIcon
 from util.common.data import video_quality_map, audio_quality_map, video_codec_map
 from util.common.enum import ToastNotificationCategory
 from util.common.style_sheet import StyleSheet
@@ -41,6 +43,20 @@ class SettingInterface(ScrollArea):
         self.scroll_widget.setObjectName("scrollWidget")
 
         self.expand_layout = QVBoxLayout(self.scroll_widget)
+
+        # Account and fork-specific options are deliberately separate from upstream settings.
+        self.account_group = SettingCardGroup(self.tr("Account and Favorites"), self)
+        self.account_card = PushSettingCard(self.tr("Manage"), FluentIcon.PEOPLE, self.tr("Bilibili Account"), self.tr("Sign in or manage your account (optional)"), self)
+        self.favorites_card = PushSettingCard(self.tr("Open"), ExtendedFluentIcon.FAVORITE, self.tr("Favorites"), self.tr("Open your account's favorite collections"), self)
+        self.account_group.addSettingCard(self.account_card)
+        self.account_group.addSettingCard(self.favorites_card)
+        self.update_account_avatar(runtime.auth.avatar_pixmap)
+
+        self.guest_group = SettingCardGroup(self.tr("Bili23 Downloader Guest"), self)
+        self.guest_hd_card = SwitchSettingCard(FluentIcon.VIDEO, self.tr("Guest HD Requests"), self.tr("Request up to 1080p without signing in, when available"), config.guest_hd_enabled, self)
+        self.guest_cdn_card = SwitchSettingCard(FluentIcon.CLOUD_DOWNLOAD, self.tr("Automatic Media CDN Fallback"), self.tr("Switch to server-provided backups after temporary transfer errors"), config.guest_cdn_fallback_enabled, self)
+        self.guest_group.addSettingCard(self.guest_hd_card)
+        self.guest_group.addSettingCard(self.guest_cdn_card)
 
         # Interface
         self.interface_group = SettingCardGroup(self.tr("Interface"), self)
@@ -136,6 +152,8 @@ class SettingInterface(ScrollArea):
 
         self.expand_layout.setSpacing(28)
         self.expand_layout.setContentsMargins(30, 10, 30, 0)
+        self.expand_layout.addWidget(self.guest_group)
+        self.expand_layout.addWidget(self.account_group)
         self.expand_layout.addWidget(self.interface_group)
         self.expand_layout.addWidget(self.behavior_group)
         self.expand_layout.addWidget(self.download_group)
@@ -155,7 +173,15 @@ class SettingInterface(ScrollArea):
 
         self.connect_signals()
 
+    def update_account_avatar(self, pixmap):
+        if pixmap is None or pixmap.isNull():
+            pixmap = QPixmap(":/bili23/image/noface.jpg")
+        self.account_card.button.setIcon(QIcon(pixmap))
+
     def connect_signals(self):
+        self.account_card.clicked.connect(self.main_window.on_avatar_click)
+        self.favorites_card.clicked.connect(self.main_window.show_favorites_flyout_menu)
+
         # Interface
         # config.themeChanged -> setTheme 已在主窗口中连接，此处不再重复连接
         config.appRestartSig.connect(self.show_restart_message)

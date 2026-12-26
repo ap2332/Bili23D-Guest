@@ -3,7 +3,7 @@
 [简体中文（中国）](README.md) · [繁體中文（台灣）](README.zh-TW.md) · **English**
 
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE.md)
-[![Fork releases](https://img.shields.io/github/v/release/ap2332/Bili23-Downloader)](https://github.com/ap2332/Bili23-Downloader/releases)
+[![Fork releases](https://img.shields.io/github/v/release/ap2332/Bili23D-Guest)](https://github.com/ap2332/Bili23D-Guest/releases)
 
 Bili23D Guest is an independent fork of [Bili23-Downloader](https://github.com/ScottSloan/Bili23-Downloader). It is a free, open-source desktop application for Bilibili. This fork focuses on guest playback quality and reliable media transfers. The application does not guarantee access to restricted content.
 
@@ -14,9 +14,11 @@ Bili23D Guest is an independent fork of [Bili23-Downloader](https://github.com/S
 - **Download integrity:** Continue from the last confirmed file offset. Verify the response range and file size. Retain the existing file checksum checks.
 - **Access errors:** Stop the request on explicit access or risk-control refusals. Do not use the backup mechanism to circumvent account requirements, paid content or DRM.
 
+Open Settings → Bili23 Downloader Guest to enable or disable guest HD requests and automatic media CDN fallback separately. Both options are on by default. The Account and Favorites group contains the optional sign-in and favorites controls. Guest downloads no longer display the old sign-in reminder.
+
 ## Download and run
 
-Check the [fork releases page](https://github.com/ap2332/Bili23-Downloader/releases) for packages. If a package is not available, run the current source code as described below.
+Check the [fork releases page](https://github.com/ap2332/Bili23D-Guest/releases) for packages. If a package is not available, run the current source code as described below.
 
 The upstream [release packages](https://github.com/ScottSloan/Bili23-Downloader/releases/latest) and [official download page](https://bili23.scott-sloan.cn/doc/releases.html) are also available. Upstream packages do not necessarily contain the changes in this fork.
 
@@ -59,6 +61,8 @@ Use the application for personal learning and research. Use downloaded content f
 
 The project uses the [GNU General Public License v3.0](LICENSE.md). The original developer is [Scott Sloan](https://github.com/ScottSloan). The upstream project credits [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect) for API and signing references. The Windows launcher is based on [PyStand](https://github.com/skywind3000/PyStand) (MIT). See [launcher/README.md](launcher/README.md) for its license and modifications.
 
+Copyright © 2026 2332 (ap2332), for modifications in this fork. Thanks to PiliPlus for its technical implementation of high-definition guest playback previews, which served as a reference. This fork does not accept donations. Please consider supporting the original author, Scott Sloan.
+
 AI assisted the development and documentation of these fork changes.
 
 ## Upstream resources and support
@@ -67,5 +71,5 @@ AI assisted the development and documentation of these fork changes.
 - [Official website](https://bili23.scott-sloan.cn/) and [documentation](https://bili23.scott-sloan.cn/doc/intro.html)
 - [Original contributors](https://github.com/ScottSloan/Bili23-Downloader/graphs/contributors)
 - Original community: [QQ group](https://qm.qq.com/q/KX3uJIFIYK) and [QQ channel](https://pd.qq.com/s/8941to1p0)
-- For code contributions specific to this fork, use [pull requests](https://github.com/ap2332/Bili23-Downloader/pulls).
+- For code contributions specific to this fork, use [pull requests](https://github.com/ap2332/Bili23D-Guest/pulls).
 - To support the original developer, see the [upstream README](https://github.com/ScottSloan/Bili23-Downloader#readme).

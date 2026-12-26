@@ -5,7 +5,10 @@ This is an independent fork of Bili23-Downloader. It retains GPL-3.0 and the ori
 - Request ordinary video quality up to 1080p in guest mode when the platform allows it.
 - Switch to server-provided backup media URLs during temporary transfer errors.
 - Preserve resumable downloads and integrity checks. Do not switch media URLs to bypass access refusals.
-- Update the three README languages and the guest-mode UI.
+- Move Account and Favorites into Settings.
+- Remove the startup and pre-download guest login reminders.
+- Add two independent guest settings for HD requests and media CDN fallback.
+- Add fork copyright, PiliPlus credit and a link to sponsor the upstream author.
 
 ### Download
 

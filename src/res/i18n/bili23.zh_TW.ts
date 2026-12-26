@@ -132,6 +132,22 @@
         <source>Sponsor</source>
         <translation>贊助作者</translation>
     </message>
+    <message>
+        <source>Copyright © 2026 2332 (ap2332), for modifications in this fork.</source>
+        <translation>Copyright © 2026 2332 (ap2332)，適用於本分支的修改。</translation>
+    </message>
+    <message>
+        <source>Thanks to PiliPlus for its technical implementation of high-definition guest playback previews, which served as a reference for this fork.</source>
+        <translation>感謝 PiliPlus 的免登入高清試看技術實作，為本分支提供參考。</translation>
+    </message>
+    <message>
+        <source>I do not accept donations for this fork. If you wish to support the project, please consider sponsoring the original author, Scott Sloan.</source>
+        <translation>本分支不接受贊助。若您願意支持本專案，建議贊助原作者 Scott Sloan。</translation>
+    </message>
+    <message>
+        <source>Sponsor Original Author</source>
+        <translation>贊助原作者</translation>
+    </message>
 </context>
 <context>
     <name>AdvancedGroup</name>
@@ -2968,6 +2984,10 @@ Download functionality will be limited if you&apos;re not logged in.</source>
         <source>Please log in to your account first.</source>
         <translation>請先登入帳號</translation>
     </message>
+    <message>
+        <source>Welcome to Bili23 Downloader Guest</source>
+        <translation>歡迎使用 Bili23 Downloader Guest</translation>
+    </message>
 </context>
 <context>
     <name>MarginGroup</name>
@@ -4952,6 +4972,54 @@ ISP：{isp}</translation>
         <location filename="../../gui/interface/setting.py" line="384"/>
         <source>Configuration takes effect after restart</source>
         <translation>設定重新啟動後生效</translation>
+    </message>
+    <message>
+        <source>Account and Favorites</source>
+        <translation>帳號與收藏</translation>
+    </message>
+    <message>
+        <source>Manage</source>
+        <translation>管理</translation>
+    </message>
+    <message>
+        <source>Bilibili Account</source>
+        <translation>Bilibili 帳號</translation>
+    </message>
+    <message>
+        <source>Sign in or manage your account (optional)</source>
+        <translation>登入或管理帳號（選用）</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>開啟</translation>
+    </message>
+    <message>
+        <source>Favorites</source>
+        <translation>收藏</translation>
+    </message>
+    <message>
+        <source>Open your account&apos;s favorite collections</source>
+        <translation>開啟帳號的收藏夾</translation>
+    </message>
+    <message>
+        <source>Bili23 Downloader Guest</source>
+        <translation>Bili23 Downloader Guest</translation>
+    </message>
+    <message>
+        <source>Guest HD Requests</source>
+        <translation>訪客高清請求</translation>
+    </message>
+    <message>
+        <source>Request up to 1080p without signing in, when available</source>
+        <translation>未登入時請求可用的最高 1080p 畫質</translation>
+    </message>
+    <message>
+        <source>Automatic Media CDN Fallback</source>
+        <translation>媒體 CDN 自動備援切換</translation>
+    </message>
+    <message>
+        <source>Switch to server-provided backups after temporary transfer errors</source>
+        <translation>遇到暫時傳輸錯誤時切換至伺服器提供的備援網址</translation>
     </message>
 </context>
 <context>
