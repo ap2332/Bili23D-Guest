@@ -67,5 +67,5 @@ AI assisted the development and documentation of these fork changes.
 - [Official website](https://bili23.scott-sloan.cn/) and [documentation](https://bili23.scott-sloan.cn/doc/intro.html)
 - [Original contributors](https://github.com/ScottSloan/Bili23-Downloader/graphs/contributors)
 - Original community: [QQ group](https://qm.qq.com/q/KX3uJIFIYK) and [QQ channel](https://pd.qq.com/s/8941to1p0)
-- For changes specific to this fork, use the [fork issue tracker](https://github.com/ap2332/Bili23-Downloader/issues).
+- For code contributions specific to this fork, use [pull requests](https://github.com/ap2332/Bili23-Downloader/pulls).
 - To support the original developer, see the [upstream README](https://github.com/ScottSloan/Bili23-Downloader#readme).

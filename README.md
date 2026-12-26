@@ -67,5 +67,5 @@ python src/main.py
 - [项目官网](https://bili23.scott-sloan.cn/) 和 [说明文档](https://bili23.scott-sloan.cn/doc/intro.html)
 - [原始项目贡献者](https://github.com/ScottSloan/Bili23-Downloader/graphs/contributors)
 - 上游社区：[QQ 群](https://qm.qq.com/q/KX3uJIFIYK)、[QQ 频道](https://pd.qq.com/s/8941to1p0)
-- 本分支特有问题请提交至 [本分支 Issues](https://github.com/ap2332/Bili23-Downloader/issues)。
+- 如需贡献本分支的代码改进，请提交 [Pull Request](https://github.com/ap2332/Bili23-Downloader/pulls)。
 - 如需支持原作者，请参阅 [上游 README](https://github.com/ScottSloan/Bili23-Downloader#readme)。
